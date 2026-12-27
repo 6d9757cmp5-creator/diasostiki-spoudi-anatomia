@@ -69,6 +69,9 @@ pericallosal artery|Κλάδος της πρόσθιας εγκεφαλικής 
 ~frontobasal artery|Αιματώνει την κάτω επιφάνεια του μετωπιαίου λοβού.
 ~parietal artery|Αιματώνει μέρος του βρεγματικού λοβού.
 ~temporal artery|Αιματώνει μέρος του κροταφικού λοβού.
+anterior temporal branch of lateral occipital artery|Αιματώνει την κάτω επιφάνεια του κροταφικού λοβού.
+middle temporal branch of lateral occipital artery|Αιματώνει την κάτω επιφάνεια του κροταφικού λοβού.
+set of posterior temporal branches of lateral occipital artery|Αιματώνουν την κάτω επιφάνεια του κροταφικού λοβού.
 ~occipital artery|Αιματώνει μέρος του ινιακού λοβού.
 ~thalamo\w* artery|Αιματώνει μέρος του θαλάμου.
 ~splenial artery|Αιματώνει το πίσω άκρο (σπλήνιο) του μεσολόβιου.
