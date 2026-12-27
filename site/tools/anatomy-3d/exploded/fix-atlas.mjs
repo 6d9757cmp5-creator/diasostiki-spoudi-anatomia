@@ -59,6 +59,20 @@ if (!atlas.female.parts && atlas.female.some(p => p[0] === 'kidney capsule')) {
   if (keep.length < atlas.female.length) { count['διπλοί νεφροί'] = atlas.female.length - keep.length; atlas.female = keep; }
 }
 
+/* ονόματα της πηγής που δεν ταιριάζουν με τη θέση του κομματιού: «πτερνικοί κλάδοι» στο ισχίο, «μετακάρπια»
+   φλέβα στο πόδι, και νεφρικός τμηματικός κλάδος με το ίδιο όνομα με του πνεύμονα */
+for (const p of atlas.parts) {
+  const y = (p[10] + p[13]) / 2;
+  const to = p[0] === 'Set of calcaneal branches of posterior tibial artery' && y > .5
+    ? ['Set of ascending and transverse branches of lateral circumflex femoral artery', 'Σύνολο ανιόντων και εγκάρσιων κλάδων της έξω περισπώμενης μηριαίας αρτηρίας']
+    : p[0] === 'Dorsal metacarpal vein' && y < .2 ? ['Dorsal metatarsal vein', 'Ραχιαία μετατάρσια φλέβα']
+    : /^(left|right) anterior segmental artery$/i.test(p[0]) && y < 1.17
+      ? [p[0].replace('segmental artery', 'segmental renal artery'), `${/^left/i.test(p[0]) ? 'Αριστερή' : 'Δεξιά'} πρόσθια τμηματική νεφρική αρτηρία`]
+    /* η ομάδα της μέσης γραμμής έχει και τους προσπονδυλικούς, που κατεβαίνουν στον θώρακα */
+    : p[0] === 'Neck lymph nodes' && p[10] < 1.3 ? ['Neck and prevertebral lymph nodes', 'Τραχηλικοί και προσπονδυλικοί λεμφαδένες (μέσης γραμμής)'] : null;
+  if (to) { [p[0], p[1]] = to; note('όνομα'); }
+}
+
 page = page.replace(rx, (m, a, b, c) => a + JSON.stringify(atlas) + c);
 fs.writeFileSync(PAGE, page);
 console.log(count);
