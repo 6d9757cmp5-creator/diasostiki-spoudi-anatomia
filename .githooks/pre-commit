@@ -1,0 +1,6 @@
+#!/bin/sh
+# Opt-in: git config core.hooksPath .githooks
+# Staged content is checked before it can be committed locally.
+set -e
+report_dir=$(git rev-parse --git-path hygiene-precommit)
+exec node ci/repository-hygiene.mjs --staged --report-dir "$report_dir"

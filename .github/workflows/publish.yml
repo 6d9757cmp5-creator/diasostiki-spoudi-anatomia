@@ -1,0 +1,71 @@
+name: Publish anatomy data
+# Checks the anatomy on every pull request and push. On main it also publishes the heavy 3D data
+# that the application (diasostiki-spoudi) reads; pages and code are published by the application.
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: publish-${{ github.event_name == 'pull_request' && github.ref || 'main' }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+jobs:
+  checks:
+    name: Privacy scan and anatomy tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: '22'
+      - name: Scanner unit tests
+        run: node --test ci/repository-hygiene.test.mjs
+      - name: Scan repository and changed lines
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: |
+          if [[ "${{ github.event_name }}" == "pull_request" ]]; then
+            node ci/repository-hygiene.mjs --diff-base "$BASE_SHA"
+          else
+            node ci/repository-hygiene.mjs
+          fi
+      - name: Anatomy tests
+        run: |
+          node --test site/tools/anatomy-library/anatomy-curation.test.mjs
+          node site/tools/anatomy-3d/test-greek-names.mjs
+          node site/tools/anatomy-3d/exploded/check-atlas.mjs
+
+  build:
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    needs: checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - name: Bundle the data files
+        run: python3 ci/data-site.py "$RUNNER_TEMP/pages"
+      - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
+        with:
+          path: ${{ runner.temp }}/pages
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1

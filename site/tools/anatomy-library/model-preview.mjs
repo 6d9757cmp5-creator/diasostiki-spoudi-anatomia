@@ -2,6 +2,7 @@ import {sharedRegistryAssets,safeAssetUrl} from './model-preview-catalog.mjs';
 import {audit3DLibrary,proposeBodyComposition,choose3DQuality,LIBRARY_HEADING,studyScope3D} from './central-3d-library.mjs';
 import {safeReturnHref,loadLibrary} from './nih3d-library.mjs';
 import {atlasRole} from './anatomy-curation.mjs';
+import {DATA_ROOT} from '../anatomy-3d/data-root.mjs';
 const $=id=>document.getElementById(id);
 const params=new URLSearchParams(location.search);
 const tool='anatomy'; // The patient simulator was removed; every viewer is the anatomy atlas.
@@ -266,7 +267,7 @@ button.addEventListener('click',async()=>{
  button.disabled=true;status('Φόρτωση '+item.label+'…');
  try{
   await init3D();
-  const modelUrl=safeAssetUrl(item,item.tool,root).href;
+  const modelUrl=safeAssetUrl(item,item.tool,DATA_ROOT).href;
   let model;
   if(item.format==='obj'){
    const {OBJLoader}=await import('three/addons/loaders/OBJLoader.js');

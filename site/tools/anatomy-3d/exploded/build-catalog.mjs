@@ -1,9 +1,14 @@
 /* Embeds a compact catalogue of the whole atlas (names from greek-names.js, where each mesh sits in the
    pinned download) into ui-tools/anatomy-3d/exploded/index.html.  node site/tools/anatomy-3d/exploded/build-catalog.mjs */
 import fs from 'node:fs';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+import { resolve } from 'node:path';
 import { anatomyName } from '../greek-names.js';
-import { atlasPoint } from '../../../services/report/atlas-points.mjs';
+// The report points live in the main site. Run inside a main checkout with the anatomy fetched,
+// or set MAIN_SITE to the main repository's site/ folder.
+const { atlasPoint } = await import(process.env.MAIN_SITE
+  ? pathToFileURL(resolve(process.env.MAIN_SITE, 'services/report/atlas-points.mjs')).href
+  : '../../../services/report/atlas-points.mjs');
 
 const PAGE = fileURLToPath(new URL('../../../ui-tools/anatomy-3d/exploded/index.html', import.meta.url));
 const CDN = 'https://cdn.jsdelivr.net/gh/slorksmo/Human-Atlas@5bb5713aab18d7fe9380c3339eb09f173491ea06/public/models/';

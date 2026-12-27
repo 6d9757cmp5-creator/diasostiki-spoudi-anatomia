@@ -302,6 +302,10 @@ body.clean .dock>#resetBtn{right:8px;bottom:100%}
 import * as THREE from 'three';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
+/* τα βαριά αρχεία της σελίδας (πλέγματα, υφές): δίπλα της, ή από το αποθετήριο της ανατομίας στη δημοσιευμένη
+   εφαρμογή (το χτίσιμο αλλάζει την επόμενη γραμμή). Μένει μέσα στη σελίδα ώστε να ανοίγει και χωρίς σύνδεση. */
+const DATA_ROOT=new URL('../../../',location.href).href;
+const DATA=new URL('ui-tools/anatomy-3d/exploded/',DATA_ROOT).href;
 
 const $=id=>document.getElementById(id);
 const json=id=>JSON.parse($(id).textContent);
@@ -756,7 +760,7 @@ async function unpack(){
 /* πλήρης ανάλυση της πρώτης προβολής: μόνο σε υπολογιστή, αφού ανοίξει η σελίδα. Το πάτημα
    συνεχίζει να ψάχνει στα ελαφριά σχήματα, ώστε να μην αργεί με ένα εκατομμύριο τρίγωνα */
 const DESKTOP=matchMedia('(pointer:fine)').matches&&Math.max(screen.width,screen.height)>=1000&&!navigator.connection?.saveData;
-const FULL=['geo-full.json?v=4','geo-full.bin.gz?v=4'];
+const FULL=['geo-full.json?v=4','geo-full.bin.gz?v=4'].map(f=>DATA+f);
 async function fullDetail(items){
  const[a,b]=await Promise.all(FULL.map(u=>fetch(u).then(r=>{if(!r.ok)throw Error(u+' '+r.status);return r})));
  const g=await a.json(),sharp=meshParts(g,await gunzip(new Uint8Array(await b.arrayBuffer())));
@@ -769,7 +773,7 @@ async function fullDetail(items){
 }
 /* φωτογραφική υφή σε ολόκληρα όργανα της πρώτης προβολής. Μόνο εμφάνιση: το πάτημα και το
    «Σε κομμάτια» μένουν στα δικά μας σχήματα. Μοντέλα CC BY, οι δημιουργοί γράφονται στις πληροφορίες */
-const PHOTO='photo/',PHOTO_V='?v=5',PHOTO_FILES=['photo.json'+PHOTO_V,'photo.bin.gz'+PHOTO_V],HIDDEN=new THREE.MeshBasicMaterial({visible:false});
+const PHOTO=DATA+'photo/',PHOTO_V='?v=5',PHOTO_FILES=['photo.json'+PHOTO_V,'photo.bin.gz'+PHOTO_V],HIDDEN=new THREE.MeshBasicMaterial({visible:false});
 const photoList=new Set(PHOTO_FILES);
 async function photoSkins(items){
  const get=u=>fetch(PHOTO+u).then(r=>{if(!r.ok)throw Error(u+' '+r.status);return r});
@@ -811,8 +815,8 @@ async function unpackLobes(){
 }
 /* κομμάτια του άτλαντα: κατεβαίνουν μόνο όσα αρχεία χρειάζεται η προβολή */
 const chunkCache=new Map();
-/* «local:» = αρχείο που φιλοξενεί η ίδια η σελίδα, όλα τα άλλα από το CDN του άτλαντα */
-const chunkUrl=c=>c[0].startsWith('local:')?new URL(c[0].slice(6),location.href):new URL(c[0],A.base);
+/* «local:» = δικό μας αρχείο (DATA), όλα τα άλλα από το CDN του άτλαντα */
+const chunkUrl=c=>c[0].startsWith('local:')?new URL(c[0].slice(6),DATA):new URL(c[0],A.base);
 async function chunks(list,onProgress,signal){
  const size=i=>A.chunks[i][2],total=list.reduce((t,i)=>t+size(i),0),got=new Map(list.map(i=>[i,chunkCache.has(i)?size(i):0]));
  const report=()=>onProgress([...got.values()].reduce((t,n)=>t+n,0)/total);
@@ -868,6 +872,9 @@ async function keepOffline(){
   await cache.add(location.origin+location.pathname);
   const files=[...[...photoList].map(u=>new URL(PHOTO+u,location.href).href),...(DESKTOP?FULL.map(u=>new URL(u,location.href).href):[]),...Object.keys(VOICE).map(id=>new URL(clipUrl(id),location.href).href),...A.chunks.map(c=>chunkUrl(c).href),...performance.getEntriesByType('resource').map(e=>e.name).filter(u=>u.startsWith('https://cdn.jsdelivr.net/npm/three@'))];
   for(const u of files)if(!await cache.match(u))await cache.add(u);
+  /* ό,τι είχε κατέβει από παλιές διευθύνσεις της σελίδας δεν διαβάζεται πια */
+  const own=new URL('./',location.href).href,page=location.origin+location.pathname;
+  for(const r of await cache.keys())if(r.url.startsWith(own)&&r.url!==page&&!files.includes(r.url))await cache.delete(r);
   return true;
  }catch(e){console.warn(e);return false}
 }

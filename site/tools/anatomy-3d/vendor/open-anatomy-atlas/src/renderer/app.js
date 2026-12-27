@@ -8,10 +8,12 @@
   const host = window.atlasHost || null;
   // ATLA: explicit, local-only source selection. No arbitrary URL input.
   const atlaChoice = new URLSearchParams(location.search).get('atla');
-  const atlaDataBase = ({
-    bp3d40: '../../../../resources/bp3d40/atlases/bp3d40/build/',
-    bp3d43: '../../../../resources/bp3d43/compiled-shards/'
+  // Paths below the site root; the data itself may be served by the anatomy site (data-root.mjs).
+  const atlaDataPath = ({
+    bp3d40: 'tools/anatomy-3d/resources/bp3d40/atlases/bp3d40/build/',
+    bp3d43: 'tools/anatomy-3d/resources/bp3d43/compiled-shards/'
   })[atlaChoice] || null;
+  let atlaDataBase = null;
   const EYE = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="2.8"/></svg>';
   const el = (tag, attrs = {}, kids = []) => {
     const n = document.createElement(tag);
@@ -133,7 +135,11 @@
   async function loadBest() {
     // ATLA manually selected its own verified BodyParts3D atlas on the wrapper page.
     // Never silently substitute a demo/remote atlas for this explicit request.
-    if (atlaDataBase) return fetchAtlas(atlaDataBase);
+    if (atlaDataPath) {
+      const { DATA_ROOT } = await import('../../../../data-root.mjs');
+      atlaDataBase = new URL(atlaDataPath, DATA_ROOT).href;
+      return fetchAtlas(atlaDataBase);
+    }
     site = await loadSiteManifest();
     if (site) {
       try { return await loadSiteAtlas(pickSiteAtlas()); } catch (e) { console.error(e); }
