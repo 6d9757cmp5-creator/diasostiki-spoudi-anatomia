@@ -1,7 +1,7 @@
 /* Προσθέτει τα οστάρια του αυτιού (σφύρα, άκμονας, αναβολέας) στον άτλαντα του ui-tools/anatomy-3d/exploded.
    One-off authoring tool, not run by CI. Λείπουν από την κύρια πηγή (Human-Atlas). Βρίσκονται στο
    bones.deep.glb του github.com/musi27/live-anatomy-atlas (commit 3fab82f9, public/models/body-rest/…),
-   σχήματα Z-Anatomy, άδεια CC BY-SA 4.0 — ίδια πηγή με το build-nerves.mjs.
+   OpenEar (Sieber et al., ZETA), CC BY 4.0. Βλ. LICENSES/CREDITS.md του παραπάνω commit.
    npm i @gltf-transform/core @gltf-transform/extensions draco3dgltf σε φάκελο εκτός αποθετηρίου,
    EKAB_HERE σε αυτόν τον φάκελο. EAR_SRC = φάκελος με το bones.deep.glb.
    Μπορεί να ξανατρέξει: αντικαθιστά ό,τι πρόσθεσε την προηγούμενη φορά. */

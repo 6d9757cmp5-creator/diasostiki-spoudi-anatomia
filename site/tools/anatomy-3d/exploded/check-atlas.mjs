@@ -1,7 +1,8 @@
 /* Αυτόματος έλεγχος του άτλαντα και των προτάσεων «τι κάνει».  node site/tools/anatomy-3d/exploded/check-atlas.mjs
    Πιάνει: (1) ανάποδο δεξί/αριστερό, (2) μέρος χωρίς πρόταση, (3) πρόταση άλλου είδους σε μέρος (π.χ. οστού σε αγγείο),
-   (4) βασική δομή που λείπει. Δεν κρίνει αν μια πρόταση είναι ιατρικά σωστή. */
+   (4) βασική δομή που λείπει, (5) λάθη στο τοπικό πλέγμα ή την απόδοση πηγής. Δεν κρίνει αν μια πρόταση είναι ιατρικά σωστή. */
 import fs from 'node:fs';
+import { gunzipSync } from 'node:zlib';
 const at = p => new URL(p, import.meta.url);
 const html = fs.readFileSync(at('../../../ui-tools/anatomy-3d/exploded/index.html'), 'utf8');
 const json = id => JSON.parse(html.match(new RegExp(`<script type="application/json" id="${id}">([\\s\\S]*?)</script>`))[1]);
@@ -35,6 +36,50 @@ const NEED = ['rectus abdominis', 'internal oblique', 'transversus abdominis', '
   'orbicularis oculi', 'orbicularis oris', 'buccinator', 'zygomaticus major', 'frontalis', 'diaphragm', 'deltoid', 'pectoralis major', 'biceps brachii', 'triceps', 'gluteus maximus', 'gastrocnemius',
   'thyroid gland', 'parotid gland', 'pancreas', 'spleen', 'kidney', 'urinary bladder', 'trachea', 'malleus', 'incus', 'stapes', 'spinal cord', 'sciatic nerve', 'lymph nodes', 'thoracic duct', 'pericardium', 'pleura', 'peritoneum', 'dura mater', 'arachnoid mater', 'pia mater', 'omentum', 'phrenic nerve', 'vagus nerve', 'aorta', 'superior vena cava'];
 for (const n of NEED) if (![...system.keys()].some(k => k.includes(n))) bad.push('λείπει: ' + n);
+
+/* 5. Τα τοπικά τμήματα του άτλαντα διαβάζονται με τις ίδιες
+   μετατοπίσεις και τύπους δεδομένων που χρησιμοποιεί η προβολή. */
+const root = at('../../../ui-tools/anatomy-3d/exploded/');
+const ear = A.chunks.findIndex(([file]) => file.split('?')[0] === 'local:ear-ossicles.bin.gz');
+const bones = A.parts.filter(p => p[3] === ear);
+const names = new Set(bones.map(p => p[0].toLowerCase()));
+for (const side of ['left', 'right']) {
+  for (const name of ['incus', 'malleus', 'stapes']) {
+    if (!names.has(side + ' ' + name)) bad.push('λείπει οστάριο: ' + side + ' ' + name);
+  }
+}
+for (const [i, [url, rawSize, compressedSize]] of A.chunks.entries()) {
+  if (!url.startsWith('local:')) continue;
+  const file = url.slice(6).split('?')[0];
+  if (!/^[a-z0-9-]+\.bin\.gz$/.test(file)) throw Error('άγνωστο τμήμα του άτλαντα');
+  const bytes = fs.readFileSync(new URL(file, root));
+  const raw = gunzipSync(bytes, { maxOutputLength: rawSize });
+  if (bytes.length !== compressedSize || raw.length !== rawSize) bad.push('μήκος αρχείου: ' + file);
+  const parts = A.parts.filter(p => p[3] === i);
+  if (!parts.length) bad.push('χωρίς μέρη: ' + file);
+  for (const [name, el, , , pos, normal, index, vertices, count] of parts) {
+    if (!/\p{Script=Greek}/u.test(el)) bad.push('χωρίς ελληνικό όνομα: ' + name);
+    if (![pos, normal, index, vertices, count].every(Number.isSafeInteger) ||
+        pos < 0 || pos % 4 || normal % 2 || index % 4 || vertices <= 0 || count <= 0 || count % 3 ||
+        pos + vertices * 12 > normal || normal + vertices * 6 > index || index + count * 4 > raw.length) {
+      bad.push('όρια γεωμετρίας: ' + name);
+      continue;
+    }
+    for (let j = 0; j < count; j++) {
+      if (raw.readUInt32LE(index + j * 4) >= vertices) {
+        bad.push('άγνωστη κορυφή: ' + name);
+        break;
+      }
+    }
+  }
+}
+
+const wrapper = fs.readFileSync(new URL('../index.html', root), 'utf8');
+for (const [page, contents] of [['ανατομία', wrapper], ['άτλαντας', html]]) {
+  const credits = contents.split('</p>').find(p => p.includes('Οστάρια του μέσου ωτός'));
+  if (!credits?.includes('OpenEar') || !credits.includes('10.1038/sdata.2018.297') || !credits.includes('musi27/live-anatomy-atlas') ||
+      !credits.includes('CC BY 4.0') || !credits.includes('licenses/by/4.0/')) bad.push('λείπει η πηγή των οσταρίων: ' + page);
+}
 
 console.log(bad.length ? bad.join('\n') : `Εντάξει: ${A.parts.length} μέρη, ${Object.keys(does).length} προτάσεις.`);
 process.exitCode = bad.length ? 1 : 0;

@@ -1,5 +1,5 @@
-/* Κοινά βοηθητικά για one-off εργαλεία που διαβάζουν glTF πηγές (musi27/live-anatomy-atlas, Z-Anatomy
-   CC BY-SA 4.0): build-nerves.mjs, build-ear-ossicles.mjs,
+/* Κοινά βοηθητικά για one-off εργαλεία που διαβάζουν glTF πηγές (musi27/live-anatomy-atlas,
+   Z-Anatomy CC BY-SA 4.0 και OpenEar CC BY 4.0 για τα οστάρια): build-nerves.mjs, build-ear-ossicles.mjs,
    build-missing.mjs, build-membranes.mjs. Not run by CI. */
 import path from 'node:path';
 import fs from 'node:fs';
