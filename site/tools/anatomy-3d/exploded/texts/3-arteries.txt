@@ -150,3 +150,18 @@ dorsal artery of penis|Αιματώνει το πέος.
 ileal branch of inferior branch of ileocolic artery|Αιματώνει το τελευταίο τμήμα του ειλεού (λεπτό έντερο).
 anterior spinal artery|Αιματώνει τα μπροστινά δύο τρίτα του νωτιαίου μυελού.
 circumflex scapular artery|Αιματώνει μύες γύρω από την ωμοπλάτη.
+conus branch of anterior interventricular branch of coronary artery|Κλάδος της πρόσθιας μεσοκοιλιακής αρτηρίας προς τον κώνο εξόδου της δεξιάς κοιλίας.
+first anterior branch of anterior interventricular branch of coronary artery|Κλάδος της πρόσθιας μεσοκοιλιακής αρτηρίας προς το μπροστινό τοίχωμα της καρδιάς.
+second anterior branch of anterior interventricular branch of coronary artery|Κλάδος της πρόσθιας μεσοκοιλιακής αρτηρίας προς το μπροστινό τοίχωμα της καρδιάς.
+third anterior branch of anterior interventricular branch of coronary artery|Κλάδος της πρόσθιας μεσοκοιλιακής αρτηρίας προς το μπροστινό τοίχωμα της καρδιάς.
+branch of anterior choroidal artery to posterior limb of internal capsule|Κλάδος της πρόσθιας χοριοειδούς αρτηρίας προς το οπίσθιο σκέλος της έσω κάψας του εγκεφάλου.
+hypothalamic branch of posterior communicating artery|Μικρός κλάδος της οπίσθιας αναστομωτικής αρτηρίας προς τον υποθάλαμο.
+marginal artery of colon|Τρέχει κατά μήκος του παχέος εντέρου και συνδέει κλάδους της άνω και της κάτω μεσεντέριας αρτηρίας.
+precuneal branch of pericallosal artery|Αιματώνει το προσφηνοειδές λοβίο, στην έσω επιφάνεια του βρεγματικού λοβού.
+prefrontal artery|Αιματώνει το μπροστινό μέρος του μετωπιαίου λοβού.
+trunk of gastroduodenal artery|Δίνει αίμα στο στομάχι, το δωδεκαδάκτυλο και το πάγκρεας.
+set of common plantar digital arteries|Αρτηρίες του πέλματος που πορεύονται προς τα δάκτυλα του ποδιού.
+set of plantar digital arteries proper|Αιματώνουν τα δάκτυλα του ποδιού από την πλευρά του πέλματος.
+set of dorsal digital arteries|Αιματώνουν τη ράχη των δακτύλων του χεριού ή του ποδιού.
+set of perforating arteries|Διαπερνούν τους προσαγωγούς μυς και αιματώνουν το πίσω μέρος του μηρού.
+superficial palmar arterial arch|Τόξο της παλάμης, κυρίως από την ωλένια αρτηρία: δίνει κλάδους προς τα δάκτυλα.
